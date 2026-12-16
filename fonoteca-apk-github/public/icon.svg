@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1A1E28" />
+      <stop offset="100%" stop-color="#0B0D11" />
+    </radialGradient>
+    <radialGradient id="vinylGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1E222B" />
+      <stop offset="55%" stop-color="#0E1015" />
+      <stop offset="100%" stop-color="#07080B" />
+    </radialGradient>
+    <linearGradient id="labelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F43F5E" />
+      <stop offset="100%" stop-color="#9F1239" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <circle cx="256" cy="256" r="196" fill="url(#vinylGrad)" stroke="#2A303D" stroke-width="4" />
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#222631" stroke-width="2" />
+  <circle cx="256" cy="256" r="142" fill="none" stroke="#1C2029" stroke-width="2" />
+  <circle cx="256" cy="256" r="116" fill="none" stroke="#222631" stroke-width="2" />
+  <path d="M120 150 A196 196 0 0 1 260 60" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="14" stroke-linecap="round" />
+  <path d="M392 362 A196 196 0 0 1 252 452" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="12" stroke-linecap="round" />
+  <circle cx="256" cy="256" r="76" fill="url(#labelGrad)" stroke="#111318" stroke-width="6" />
+  <circle cx="256" cy="256" r="18" fill="#E2E8F0" stroke="#0B0D11" stroke-width="5" />
+</svg>

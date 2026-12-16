@@ -1,0 +1,7 @@
+{
+  "appId": "com.fonoteca.app",
+  "appName": "Fonoteca",
+  "webDir": "dist",
+  "backgroundColor": "#0B0D11",
+  "android": { "allowMixedContent": false }
+}
