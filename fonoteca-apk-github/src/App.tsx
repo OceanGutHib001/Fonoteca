@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { Capacitor } from '@capacitor/core';
+import { FolderPicker } from './lib/nativeFolder';
 import { Upload, X, CheckCircle2, AlertCircle } from 'lucide-react';
 import {
   ImportStatus,
@@ -344,16 +346,6 @@ export default function App() {
   useEffect(() => {
     pitchSemitonesRef.current = pitchSemitones;
   }, [pitchSemitones]);
-
-  // En Android no existe selector de carpetas: se eligen archivos y los álbumes
-  // se agrupan por los metadatos (álbum/artista) de cada canción.
-  const pickFolder = useCallback(() => {
-    if (/Android/i.test(navigator.userAgent)) {
-      fileInputRef.current?.click();
-    } else {
-      folderInputRef.current?.click();
-    }
-  }, []);
 
   // Ordered Album Tree
   const { flatOrderedAlbums, nodeById } = useMemo(
@@ -1766,6 +1758,74 @@ export default function App() {
     },
     [cancelFastForward, currentTime, currentTrackId, isPlaying, playTrackById]
   );
+
+  // Android: selector de carpetas nativo. Copia los audios por lotes a la
+  // caché de la app, los importa y borra la copia temporal.
+  const pickFolder = useCallback(async () => {
+    if (!Capacitor.isNativePlatform()) {
+      folderInputRef.current?.click();
+      return;
+    }
+    try {
+      const picked = await FolderPicker.pickFolder();
+      const files = [...picked.files].sort((a, b) =>
+        a.relativePath.localeCompare(b.relativePath, 'es', {
+          numeric: true,
+          sensitivity: 'base',
+        })
+      );
+      if (files.length === 0) {
+        setNotice({
+          type: 'error',
+          message: 'No se encontraron archivos de audio en esa carpeta.',
+        });
+        return;
+      }
+      const BATCH = 15;
+      for (let i = 0; i < files.length; i += BATCH) {
+        const items: FileWithPath[] = [];
+        const cached: string[] = [];
+        for (const f of files.slice(i, i + BATCH)) {
+          try {
+            const { path } = await FolderPicker.copyToCache({
+              uri: f.uri,
+              name: f.name,
+            });
+            cached.push(path);
+            const res = await fetch(Capacitor.convertFileSrc(path));
+            const blob = await res.blob();
+            items.push({
+              file: new File([blob], f.name, {
+                type: blob.type || '',
+                lastModified: f.lastModified,
+              }),
+              relativePath: f.relativePath,
+            });
+          } catch {
+            // se omite el archivo que no se pudo leer
+          }
+        }
+        if (items.length > 0) {
+          await importAudioFiles(items, 'files');
+        }
+        await Promise.all(
+          cached.map((p) => FolderPicker.removeCached({ path: p }).catch(() => {}))
+        );
+      }
+      setNotice({
+        type: 'success',
+        message: `Importación terminada: ${files.length} archivos de audio encontrados.`,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!/cancel/i.test(msg)) {
+        setNotice({
+          type: 'error',
+          message: 'No se pudo leer la carpeta seleccionada.',
+        });
+      }
+    }
+  }, [importAudioFiles]);
 
   const handleFileInputChange = async (
     e: React.ChangeEvent<HTMLInputElement>,
