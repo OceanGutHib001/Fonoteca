@@ -36,6 +36,7 @@ jobs:
         run: |
           npx cap add android
           npx capacitor-assets generate --android --assetPath assets
+          cp native/*.java android/app/src/main/java/com/fonoteca/app/
           npx cap sync android
 
       - name: Compilar APK
